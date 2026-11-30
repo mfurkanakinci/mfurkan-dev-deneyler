@@ -80,3 +80,9 @@ sonuç başta olmasından iyi ya da eşittir; sade soruda doğruluk düşer ve b
 şablon, yuva, biçim, düzen, sınıf, karıştırma alt türü, çeldiricinin yeri, bildirilen giriş parça sayısı; metin ve ham cevap yok),
 `sablonlar.json` (şablonlar, çeldirici kalıpları, örtüşmesiz hedef kalıpları), `kos.py` (kendi metinlerinizle aynı ölçümü kuran,
 soran ve puanlayan sade betik).
+
+## Ek 30.11: Mistral Vibe yolu
+
+Mistral Large 4, GLM 5.3 ve Mistral Medium 3.5, Mistral Vibe CLI üzerinden (abonelik bütçesi) ölçüldü. Vibe her isteğin önüne
+~5.000 parçalık kendi sistem istemini ekliyor ve sıcaklık CLI'dan ayarlanamıyor (Large 4 1,0, GLM 5.3 0,6, Medium varsayılan);
+öbür modeller nötr istem ve sıcaklık 0 (sıcaklık destekleyenlerde) ile ölçüldü. Bu üç satır bu farkla okunmalı.
