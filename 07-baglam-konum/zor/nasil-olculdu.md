@@ -58,8 +58,7 @@ bırakıldı (`claude -p`'de bu ayar yok). Düşünme düzeyi yolun ya da modeli
 
 **Kapsam.** Abonelik kotaları ve bedel yüzünden yeni modellerin bir kısmı ızgaranın tamamını koşmadı. Claude Haiku 5.5, Opus 5.5 ve
 Sonnet 5.5'te 64.000 parçada soru başta ve başta+sonda kolları 10 yerine 5 belgeyle planlandı (önceden yazılmış küçültme). Haiku,
-Sonnet ve Opus bütün planlı hücreleri tamamladı (Sonnet'in 64.000 parçalık hücreleri 24.11'de, Opus'unkiler 1.12'de eklendi;
-Opus'un 64.000 parçalık hücreleri iki abonelik hesabından, aynı `claude -p` çağrısı ve ayarlarıyla koşuldu). Tablolar hücre düzeyindedir: bir model bir hücrede (düzen × uzunluk) planındaki bütün soruları
+Sonnet ve Opus bütün planlı hücreleri tamamladı (Sonnet'in 64.000 parçalık hücreleri 24.11'de, Opus'unkiler 1.12'de eklendi). Tablolar hücre düzeyindedir: bir model bir hücrede (düzen × uzunluk) planındaki bütün soruları
 cevapladıysa o hücrede gösterilir, yarım hücreler hiçbir tabloya ve `sonuclar.jsonl`'a girmez; hangi modelin hangi hücrede olduğu
 `ozet.json` → `kapsam` alanında. Karşılaştırmalar her model içinde, yalnız ortak sorularla yapılır.
 
