@@ -47,27 +47,39 @@ ekler; öbürleri çıplak API'dir. Bir yol içindeki karşılaştırmalar bunda
 **Sonradan eklenen modeller.** Aynı belgeler, sorular, talimat ve puanlamayla beş model daha ölçüldü (yalnız bu sürümde; ilk sürümde
 yoklar): `gemini-4-hydrogen` ve `gemini-4-carbon` (Google Antigravity, Ultra aboneliği üzerinden, "medium" düşünme düzeyi; yol istemin
 önüne her çağrıda aynı ~2.200 parçalık bir sistem metni ekler), `claude-haiku-5-5` (Anthropic API, istem önbelleği açık; sistem metni
-yok), `claude-opus-5-5` (Google Antigravity, Ultra aboneliği, "medium"; ~2.000 parçalık sabit önek) ve `claude-sonnet-5-5` (Claude
+yok), `claude-opus-5-5` (kısa taban ve 4.000 parça Google Antigravity, Ultra aboneliği, "medium", ~2.000 parçalık sabit önek;
+16.000 ve 64.000 parça `claude -p`, varsayılan düşünme; Opus'ta uzunluk karşılaştırması bu yol farkıyla karışıktır) ve `claude-sonnet-5-5` (Claude
 aboneliği, `claude -p`: araçsız, eklentisiz, boş bir dizinde, "You are a helpful assistant." sistem istemiyle; ~360 parçalık sabit
-önek; 64.000 parçalık hücreler başka bir abonelik hesabından koşuldu, aynı istem ve ayarlarla, sabit önek ~540 parça;
+önek; 64.000 parçalık hücreler de `claude -p` ile, aynı istem ve ayarlarla koşuldu, sabit önek ~540 parça;
 efor medium, uyarlamalı düşünme). Bu modellere sıcaklık gönderilmedi: Claude Haiku 5.5 sıcaklık parametresini reddediyor
 (HTTP 400); öbürleri akıl yürüten modeller olduğu için, ilk sürümdeki OpenAI modelleri gibi, yolun ya da modelin varsayılanıyla
 bırakıldı (`claude -p`'de bu ayar yok). Düşünme düzeyi yolun ya da modelin varsayılanı. Claude modellerinde bildirilen parça sayısı Claude'un kendi parçalayıcısıyladır (aynı metin
 `o200k_base`'in yaklaşık 1,76 katı); `sonuclar.jsonl`'daki `giris_parca` bu yüzden model aileleri arasında karşılaştırılamaz.
 
 **Kapsam.** Abonelik kotaları ve bedel yüzünden yeni modellerin bir kısmı ızgaranın tamamını koşmadı. Claude Haiku 5.5, Opus 5.5 ve
-Sonnet 5.5'te 64.000 parçada soru başta ve başta+sonda kolları 10 yerine 5 belgeyle planlandı (önceden yazılmış küçültme). Haiku ve
-Sonnet bütün planlı hücreleri tamamladı (Sonnet'in 64.000 parçalık hücreleri 24.11'de eklendi); Opus'un hücreleri `ozet.json` →
-`kapsam` alanında. Tablolar hücre düzeyindedir: bir model bir hücrede (düzen × uzunluk) planındaki bütün soruları
+Sonnet 5.5'te 64.000 parçada soru başta ve başta+sonda kolları 10 yerine 5 belgeyle planlandı (önceden yazılmış küçültme). Haiku,
+Sonnet ve Opus bütün planlı hücreleri tamamladı (Sonnet'in 64.000 parçalık hücreleri 24.11'de, Opus'unkiler 1.12'de eklendi;
+Opus'un 64.000 parçalık hücreleri iki abonelik hesabından, aynı `claude -p` çağrısı ve ayarlarıyla koşuldu). Tablolar hücre düzeyindedir: bir model bir hücrede (düzen × uzunluk) planındaki bütün soruları
 cevapladıysa o hücrede gösterilir, yarım hücreler hiçbir tabloya ve `sonuclar.jsonl`'a girmez; hangi modelin hangi hücrede olduğu
 `ozet.json` → `kapsam` alanında. Karşılaştırmalar her model içinde, yalnız ortak sorularla yapılır.
 
 **Puanlama.** Kural tabanlı; hiçbir model hakem değildir. Cevaptan türe göre değer adayları çıkarılır ve normalleştirilir (tarih
-biçimleri, ay adları, binlik ayırıcı, "TL", "yüzde", "%", büyük/küçük harf). Sınıflar: *doğru* (yalnız sorulan şirketin değeri),
-*karıştırma* (belgedeki başka bir değer; alt türü: yakın ad, aynı şirketin başka olayı, iddia, başka bir aranan şirketin değeri ya
-da onun çeldiricisi), *metinde yok dedi*, *başka* (başka değer, birden çok aday ya da biçim dışı; doğru değeri bir çeldiriciyle
-birlikte veren cevap da buraya düşer). Ayrıntı `kos.py` → `sinifla`. Bu kural bir modeli belirgin biçimde etkiler: Claude Opus 5.5 hatalarının
-çoğunda doğru değeri, iddia edilen ya da başka bir olaya ait değerle birlikte verdi; bu cevaplar kurala göre yanlış sayıldı.
+biçimleri, ay adları, binlik ayırıcı, "TL", "yüzde", "%", büyük/küçük harf). Sınıflar: *doğru* (tek aday ve sorulan şirketin değeri; ya
+da birden çok aday varsa cevabın başı, yani ilk satır ya da ilk parantezden önceki kısım, yalnız bu değeri taşıyor ve "metinde yok"
+demiyor), *karıştırma* (tek aday ve belgedeki başka bir değer; alt türü: yakın ad, aynı şirketin başka olayı, iddia, başka bir aranan
+şirketin değeri ya da onun çeldiricisi), *metinde yok dedi* (cevabın başı "metinde yok" diyorsa, cevap bir değer ansa da), *başka* (başka değer, hükmü doğru değer olmayan çok adaylı cevap ya da
+biçim dışı). Ayrıntı `kos.py` → `sinifla`.
+
+Bu kural (hüküm) 30.11'de benimsendi. İlk yayımlanan tablolarda eski kural (katı) kullanılmıştı: çok adaylı cevap, doğru değeri hüküm
+olarak verse bile *başka* sayılıyordu. Katı kural en çok Claude Opus 5.5'i etkiliyordu; bu model hatalarının çoğunda doğru değeri ana
+cevap olarak verip iddia edilen ya da başka bir olaya ait değeri açıklamada ayrıca anmıştı. Üçüncü bir kural (esnek) doğru değeri
+cevabın herhangi bir yerinde anmayı *doğru* sayar; hükmü "metinde yok" olan cevapları da doğru saydığı için doğruluk değil, değer anma
+ölçüsü olarak verilir. `ozet.json` → `kati_kural` ve `esnek_kural` bütün tabloları öbür iki kuralla, `sonuclar.jsonl` → `sinif_kati`
+ve `sinif_esnek` her çağrının öbür iki kuraldaki sınıfını taşır; `kos.py --kural kati|esnek` öbür kuralları uygular. Hüküm kuralı,
+sınıf değiştiren cevaplardan elle okunan 40 cevabın 39'unda okumayla aynı sonucu verdi. Hüküm kuralı cevabın ilk satırına dayalı yaklaşık bir ölçüdür.
+Tanımlı düzeltme kalıplarıyla yapılan taramada sonraki satırda düzeltme bayrağı alan örnek çıkmadı. Olumsuzlama bayrağı alan
+245 cevaptan incelenen 43'ünde (29 riskli, 14 tohumlu örneklem) olumsuzlama iki istisna dışında çeldirici değere ya da başka bir
+karara aitti; başı "metinde yok" diyen bu iki cevap artık *metinde yok dedi* sayılır.
 
 **Belirsizlik.** Birim belgedir (uzunluk karşılaştırmasında şablon). Farklar eşli bootstrap ile verildi: 2.000 tekrar, sabit tohum,
 yüzdelik %95 aralık. Aralık sıfırı dışlıyorsa "ayrışıyor" denir. İlk sürümle karşılaştırmada belgeler farklı olduğu için iki örneklemli

@@ -20,11 +20,13 @@ Her klasörde aynı dosyalar bulunur.
 | `sablonlar.json` | Eklenen cümlelerin ve soruların kalıpları |
 | `kos.py` | Belgeyi kuran, soruyu soran ve puanlayan betik |
 
-## Puanlama farkı
+## Puanlama kuralı
 
-Bu klasördeki dosyalar ilk puanlama kuralıyla üretildi. O kuralda doğru değerin yanına ikinci bir değer
-yazan cevap yanlış sayılıyordu. Yazıdaki ana doğruluk tablosunda bu cevaplar doğru sayıldı. Fark en çok
-GLM-5.3 Flash satırında görülür (3 ile 5 puan). Yazıdaki konum grafiği ve sorunun yeri tablosu ilk
-kuralla verilmiştir.
+Dosyalar 30 Kasım 2026'da benimsenen hüküm kuralıyla üretildi. Birden çok değer anan bir cevap, başı (ilk satır
+ya da ilk parantezden önceki kısım) yalnız doğru değeri taşıyor ve "metinde yok" demiyorsa doğru sayılır.
+İlk kuralda bu cevaplar yanlış sayılıyordu. Bütün tabloların ilk kuralla ve değer anma kuralıyla hesaplanmış
+hali `ozet.json` içinde `kati_kural` ve `esnek_kural` alanlarında, her sorunun öbür iki kuraldaki sınıfı
+`sonuclar.jsonl` içinde `sinif_kati` ve `sinif_esnek` alanlarında durur. Kural değişikliği yalnız `zor`
+ölçümünü etkiler. Fark en çok Claude Opus 5.5 ve iki GLM satırında görülür.
 
 Karar metinleri paylaşılmıyor. Şirket adları uydurmadır.

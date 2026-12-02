@@ -50,7 +50,10 @@ yeniden soruldu (iletim hatası gibi). Bunun dışında alınan hiçbir cevap ye
 
 **Puanlama.** Kural tabanlı; hiçbir model hakem değildir. Cevaptan türe göre değer adayları çıkarılır ve normalleştirilir (tarih
 biçimleri, ay adları, binlik ayırıcı, "TL", "yüzde", "%", büyük/küçük harf). Sınıflar: *doğru* (yalnız sorulan şirketin değeri),
-*karıştırma* (belgedeki öbür dört değerden biri), *metinde yok dedi*, *başka* (başka değer, birden çok aday ya da biçim dışı).
+*karıştırma* (belgedeki öbür dört değerden biri), *metinde yok dedi*, *başka* (başka değer, hükmü doğru değer olmayan çok adaylı
+cevap ya da biçim dışı). Çok adaylı cevapta cevabın başı (ilk satır ya da ilk parantezden önce) yalnız doğru değeri taşıyor ve "metinde
+yok" demiyorsa cevap *doğru* sayılır (hüküm kuralı, 30.11). Bu sürümde çok adaylı cevap çıkmadığı için eski kuralla (*kati*: yalnız tek
+değerli cevap doğru) ve değer anma kuralıyla (*esnek*) sonuçlar aynıdır; `kos.py --kural kati|esnek` öbür kuralları uygular.
 Ana koşudan sonra bir kural düzeltildi (açıklama ekleyen cevaplarda "Karar 8" gibi birimsiz küçük sayılar tutar adayı
 sayılmaz; gün/yıl/yüzde türünde birden çok sayı varsa yalnız birime bitişik olan alınır); bütün cevaplar yeniden puanlandı ve
 6 cevabın sınıfı değişti (`ozet.json` → `puan_surum`). Ayrıntı `kos.py` → `sinifla`.

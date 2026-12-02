@@ -171,7 +171,8 @@ def norm(tur, d):
     return f"{d.split('/')[0]}/{int(d.split('/')[1])}" if tur == "dosya" else tr_lower(d) if tur == "il" else d
 
 
-def sinifla(tur, cevap, dogru, obur):
+def sinifla(tur, cevap, dogru, obur, kural="hukum"):
+    """kural: "hukum" (çok adaylı cevapta cevabın başındaki hüküm doğruysa doğru) | "kati" (yalnız tek değer) | "esnek" (doğru değeri anan cevap doğru)."""
     s = tr_lower(re.sub(r"<think>.*?</think>", " ", cevap or "", flags=re.S).replace("**", " "))
     v = adaylar(tur, s)
     if len(v) == 1:
@@ -179,6 +180,11 @@ def sinifla(tur, cevap, dogru, obur):
         if dogru is not None and x == norm(tur, dogru):
             return "dogru"
         return "karistirma" if x in {norm(tur, o) for o in obur} else "baska"
+    if kural == "hukum" and dogru is not None and len(v) > 1:
+        bas = re.split(r"\n|\(", s.strip(), maxsplit=1)[0]   # cevabın başı: ilk satır ya da ilk parantezden önce
+        return ("dogru" if not YOK.search(bas) and adaylar(tur, bas) == {norm(tur, dogru)} else "baska")
+    if kural == "esnek" and dogru is not None and norm(tur, dogru) in v:
+        return "dogru"
     return "yok_dedi" if not v and YOK.search(s) else "baska"
 
 
@@ -196,6 +202,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--metinler", required=True, help="klasör: her .txt bir karar, satırlar paragraf")
     ap.add_argument("--sablonlar", required=True)
+    ap.add_argument("--kural", choices=["hukum", "kati", "esnek"], default="hukum", help="puanlama kuralı: hukum (cevabın başındaki hüküm), kati (eski: tek değer), esnek (doğru değeri anma)")
     ap.add_argument("--cikti", required=True)
     ap.add_argument("--uc", required=True, help="OpenAI uyumlu chat/completions adresi")
     ap.add_argument("--model", required=True)
@@ -224,7 +231,7 @@ def main():
                     soru = sab[bic].replace("{KOK}", atama[y][0])
                     istem = f"{TALIMAT}\n\nSoru: {soru}\n\n{metin}" if a.soru_basta else f"{TALIMAT}\n\n{metin}\n\nSoru: {soru}"
                     cevap, pt = sor(a.uc, a.model, istem)
-                    s = sinifla(sab["tur"], cevap, atama[y][1], [atama[z][1] for z in YUVA if z != y])
+                    s = sinifla(sab["tur"], cevap, atama[y][1], [atama[z][1] for z in YUVA if z != y], a.kural)
                     sonuc.append({"sablon": sab["id"], "belge": n + 1, "yuva": y, "bicim": bic, "sinif": s,
                                   "o200k": ntok(istem), "bildirilen_parca": pt})
                     print(sab["id"], n + 1, y, bic, s, flush=True)

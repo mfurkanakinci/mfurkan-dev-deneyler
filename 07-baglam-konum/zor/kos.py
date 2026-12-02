@@ -212,11 +212,13 @@ def norm(tur, d):
     return f"{d.split('/')[0]}/{int(d.split('/')[1])}" if tur == "dosya" else tr_lower(d) if tur == "il" else str(int(d)) if tur in ("gun", "yuzde", "yil") else d
 
 
-def sinifla(tur, cevap, dogru, etiket, y):
-    """→ (sınıf, karıştırma alt türü)."""
+def sinifla(tur, cevap, dogru, etiket, y, kural="hukum"):
+    """→ (sınıf, karıştırma alt türü). kural: "hukum" (çok adaylı cevapta cevabın başındaki hüküm doğruysa doğru) | "kati" (yalnız tek değer) | "esnek" (doğru değeri anan cevap doğru)."""
     s = tr_lower(re.sub(r"<think>.*?</think>", " ", cevap or "", flags=re.S).replace("**", " "))
     v = adaylar(tur, s)
     if len(v) == 1:
+        if kural == "hukum" and YOK.search(re.split(r"\n|\(", s.strip(), maxsplit=1)[0]):   # baş "metinde yok" diyorsa tek değer hüküm değildir
+            return "yok_dedi", None
         x = v.pop()
         if x == norm(tur, dogru):
             return "dogru", None
@@ -225,6 +227,11 @@ def sinifla(tur, cevap, dogru, etiket, y):
             return "baska", None
         yy, t = rol
         return "karistirma", (t if yy == y and t != "hedef" else ("diger_hedef" if t == "hedef" else "diger_celdirici"))
+    if kural == "hukum" and dogru is not None and len(v) > 1:
+        bas = re.split(r"\n|\(", s.strip(), maxsplit=1)[0]   # cevabın başı: ilk satır ya da ilk parantezden önce
+        return ("dogru" if not YOK.search(bas) and adaylar(tur, bas) == {norm(tur, dogru)} else "baska"), None
+    if kural == "esnek" and dogru is not None and norm(tur, dogru) in v:
+        return "dogru", None
     return ("yok_dedi" if not v and YOK.search(s) else "baska"), None
 
 
@@ -242,6 +249,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--metinler", required=True, help="klasör: her .txt bir karar, satırlar paragraf")
     ap.add_argument("--sablonlar", required=True, help="yayındaki sablonlar.json")
+    ap.add_argument("--kural", choices=["hukum", "kati", "esnek"], default="hukum", help="puanlama kuralı: hukum (cevabın başındaki hüküm), kati (eski: tek değer), esnek (doğru değeri anma)")
     ap.add_argument("--cikti", required=True)
     ap.add_argument("--uc", required=True, help="OpenAI uyumlu chat/completions adresi")
     ap.add_argument("--model", required=True)
@@ -272,7 +280,7 @@ def main():
                     istem = {"sonda": f"{TALIMAT}\n\n{metin}\n\nSoru: {soru}", "basta": f"{TALIMAT}\n\nSoru: {soru}\n\n{metin}",
                              "ikisi": f"{TALIMAT}\n\nSoru: {soru}\n\n{metin}\n\nSoru: {soru}"}[a.duzen]
                     cevap, pt = sor(a.uc, a.model, istem)
-                    s, alt = sinifla(sab["tur"], cevap, hedefler[y][1], etiket, y)
+                    s, alt = sinifla(sab["tur"], cevap, hedefler[y][1], etiket, y, a.kural)
                     sonuc.append({"sablon": sab["id"], "belge": n + 1, "yuva": y, "bicim": bic, "duzen": a.duzen, "sinif": s,
                                   "karistirma_alt": alt, "o200k": ntok(istem), "bildirilen_parca": pt})
                     print(sab["id"], n + 1, y, bic, s, alt or "", flush=True)
